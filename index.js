@@ -1,12 +1,21 @@
 const express = require("express");
+const morgan = require("morgan");
 const app = express();
 
-const unknownEndpoint = (request, response) => {
-  response.status(404).send({ error: "unknown endpoint" });
-};
-
+// 1. Сначала парсим JSON, иначе request.body будет пустым
 app.use(express.json());
-app.use(unknownEndpoint);
+
+// 2. Регистрируем кастомный токен (с защитой от пустого body)
+morgan.token("body", (request) => {
+  return request.body && Object.keys(request.body).length
+    ? JSON.stringify(request.body)
+    : "-";
+});
+
+// 3. Используем ОДИН вызов morgan, добавив :body к токенам формата tiny
+app.use(
+  morgan(":method :url :status :res[content-length] - :response-time ms :body"),
+);
 
 let persons = [
   {
