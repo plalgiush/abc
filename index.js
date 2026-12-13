@@ -4,6 +4,7 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors());
+app.use(express.static("dist"));
 // 1. Сначала парсим JSON, иначе request.body будет пустым
 app.use(express.json());
 
